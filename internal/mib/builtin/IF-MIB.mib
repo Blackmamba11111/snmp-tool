@@ -1,0 +1,387 @@
+-- Trimmed copy of IF-MIB (RFC 2863). Descriptions are abridged;
+-- object identifiers and syntaxes are unchanged.
+
+IF-MIB DEFINITIONS ::= BEGIN
+
+ifMIB MODULE-IDENTITY
+    LAST-UPDATED "200006140000Z"
+    ORGANIZATION "IETF Interfaces MIB Working Group"
+    DESCRIPTION  "The MIB module to describe generic objects for network interface sub-layers."
+    ::= { mib-2 31 }
+
+ifMIBObjects OBJECT IDENTIFIER ::= { ifMIB 1 }
+
+interfaces   OBJECT IDENTIFIER ::= { mib-2 2 }
+
+ifNumber OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The number of network interfaces present on this system."
+    ::= { interfaces 1 }
+
+ifTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF IfEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "A list of interface entries."
+    ::= { interfaces 2 }
+
+ifEntry OBJECT-TYPE
+    SYNTAX      IfEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "An entry containing management information applicable to a particular interface."
+    INDEX       { ifIndex }
+    ::= { ifTable 1 }
+
+IfEntry ::= SEQUENCE {
+    ifIndex          Integer32,
+    ifDescr          DisplayString,
+    ifType           INTEGER,
+    ifMtu            Integer32,
+    ifSpeed          Gauge32,
+    ifPhysAddress    PhysAddress,
+    ifAdminStatus    INTEGER,
+    ifOperStatus     INTEGER,
+    ifLastChange     TimeTicks,
+    ifInOctets       Counter32,
+    ifInUcastPkts    Counter32,
+    ifInNUcastPkts   Counter32,
+    ifInDiscards     Counter32,
+    ifInErrors       Counter32,
+    ifInUnknownProtos Counter32,
+    ifOutOctets      Counter32,
+    ifOutUcastPkts   Counter32,
+    ifOutNUcastPkts  Counter32,
+    ifOutDiscards    Counter32,
+    ifOutErrors      Counter32,
+    ifOutQLen        Gauge32,
+    ifSpecific       OBJECT IDENTIFIER
+}
+
+ifIndex OBJECT-TYPE
+    SYNTAX      Integer32 (1..2147483647)
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "A unique value for each interface."
+    ::= { ifEntry 1 }
+
+ifDescr OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..255))
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "A textual string containing information about the interface."
+    ::= { ifEntry 2 }
+
+ifType OBJECT-TYPE
+    SYNTAX      INTEGER { other(1), ethernetCsmacd(6), softwareLoopback(24) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The type of interface, distinguished according to the physical/link protocol."
+    ::= { ifEntry 3 }
+
+ifMtu OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The size of the largest packet which can be sent/received on the interface."
+    ::= { ifEntry 4 }
+
+ifSpeed OBJECT-TYPE
+    SYNTAX      Gauge32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "An estimate of the interface's current bandwidth in bits per second."
+    ::= { ifEntry 5 }
+
+ifPhysAddress OBJECT-TYPE
+    SYNTAX      PhysAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The interface's address at its protocol sub-layer."
+    ::= { ifEntry 6 }
+
+ifAdminStatus OBJECT-TYPE
+    SYNTAX      INTEGER { up(1), down(2), testing(3) }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION "The desired state of the interface."
+    ::= { ifEntry 7 }
+
+ifOperStatus OBJECT-TYPE
+    SYNTAX      INTEGER { up(1), down(2), testing(3), unknown(4), dormant(5), notPresent(6), lowerLayerDown(7) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The current operational state of the interface."
+    ::= { ifEntry 8 }
+
+ifLastChange OBJECT-TYPE
+    SYNTAX      TimeTicks
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The value of sysUpTime at the time the interface entered its current operational state."
+    ::= { ifEntry 9 }
+
+ifInOctets OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The total number of octets received on the interface."
+    ::= { ifEntry 10 }
+
+ifInUcastPkts OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The number of sub-unicast packets delivered to a higher-layer protocol."
+    ::= { ifEntry 11 }
+
+ifInNUcastPkts OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The number of non-unicast packets delivered to a higher-layer protocol."
+    ::= { ifEntry 12 }
+
+ifInDiscards OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The number of inbound packets discarded even though no errors were detected."
+    ::= { ifEntry 13 }
+
+ifInErrors OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The number of inbound packets that contained errors."
+    ::= { ifEntry 14 }
+
+ifInUnknownProtos OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The number of packets discarded because of an unknown or unsupported protocol."
+    ::= { ifEntry 15 }
+
+ifOutOctets OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The total number of octets transmitted out of the interface."
+    ::= { ifEntry 16 }
+
+ifOutUcastPkts OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The total number of packets that higher-level protocols requested be transmitted to a sub-unicast address."
+    ::= { ifEntry 17 }
+
+ifOutNUcastPkts OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The total number of packets that higher-level protocols requested be transmitted to a non-unicast address."
+    ::= { ifEntry 18 }
+
+ifOutDiscards OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The number of outbound packets discarded even though no errors were detected."
+    ::= { ifEntry 19 }
+
+ifOutErrors OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The number of outbound packets that could not be transmitted because of errors."
+    ::= { ifEntry 20 }
+
+ifOutQLen OBJECT-TYPE
+    SYNTAX      Gauge32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The length of the output packet queue."
+    ::= { ifEntry 21 }
+
+ifSpecific OBJECT-TYPE
+    SYNTAX      OBJECT IDENTIFIER
+    MAX-ACCESS  read-only
+    STATUS      deprecated
+    DESCRIPTION "A reference to MIB definitions specific to the particular media being used."
+    ::= { ifEntry 22 }
+
+ifXTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF IfXEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "A list of interface entries providing additional objects."
+    ::= { ifMIBObjects 1 }
+
+ifXEntry OBJECT-TYPE
+    SYNTAX      IfXEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "An entry containing additional management information applicable to a particular interface."
+    INDEX       { ifIndex }
+    ::= { ifXTable 1 }
+
+IfXEntry ::= SEQUENCE {
+    ifName               DisplayString,
+    ifInMulticastPkts    Counter32,
+    ifInBroadcastPkts    Counter32,
+    ifOutMulticastPkts   Counter32,
+    ifOutBroadcastPkts   Counter32,
+    ifHCInOctets         Counter64,
+    ifHCInUcastPkts      Counter64,
+    ifHCInMulticastPkts  Counter64,
+    ifHCInBroadcastPkts  Counter64,
+    ifHCOutOctets        Counter64,
+    ifHCOutUcastPkts     Counter64,
+    ifHCOutMulticastPkts Counter64,
+    ifHCOutBroadcastPkts Counter64,
+    ifLinkUpDownTrapEnable INTEGER,
+    ifHighSpeed          Gauge32,
+    ifPromiscuousMode    TruthValue,
+    ifConnectorPresent   TruthValue,
+    ifAlias              DisplayString,
+    ifCounterDiscontinuityTime TimeStamp
+}
+
+ifName OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The textual name of the interface."
+    ::= { ifXEntry 1 }
+
+ifInMulticastPkts OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The number of packets delivered to a higher-layer protocol that were addressed to a multicast address."
+    ::= { ifXEntry 2 }
+
+ifInBroadcastPkts OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The number of packets delivered to a higher-layer protocol that were addressed to a broadcast address."
+    ::= { ifXEntry 3 }
+
+ifOutMulticastPkts OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The total number of packets requested to be transmitted to a multicast address."
+    ::= { ifXEntry 4 }
+
+ifOutBroadcastPkts OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The total number of packets requested to be transmitted to a broadcast address."
+    ::= { ifXEntry 5 }
+
+ifHCInOctets OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The total number of octets received on the interface. This object is a 64-bit version of ifInOctets."
+    ::= { ifXEntry 6 }
+
+ifHCInUcastPkts OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The number of packets delivered to a higher-layer protocol that were not addressed to a multicast or broadcast address."
+    ::= { ifXEntry 7 }
+
+ifHCInMulticastPkts OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The number of packets delivered to a higher-layer protocol that were addressed to a multicast address."
+    ::= { ifXEntry 8 }
+
+ifHCInBroadcastPkts OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The number of packets delivered to a higher-layer protocol that were addressed to a broadcast address."
+    ::= { ifXEntry 9 }
+
+ifHCOutOctets OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The total number of octets transmitted out of the interface. This object is a 64-bit version of ifOutOctets."
+    ::= { ifXEntry 10 }
+
+ifHCOutUcastPkts OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The total number of packets that higher-level protocols requested be transmitted to a sub-unicast address."
+    ::= { ifXEntry 11 }
+
+ifHCOutMulticastPkts OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The total number of packets that higher-level protocols requested be transmitted to a multicast address."
+    ::= { ifXEntry 12 }
+
+ifHCOutBroadcastPkts OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The total number of packets that higher-level protocols requested be transmitted to a broadcast address."
+    ::= { ifXEntry 13 }
+
+ifLinkUpDownTrapEnable OBJECT-TYPE
+    SYNTAX      INTEGER { enabled(1), disabled(2) }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION "Indicates whether linkUp/linkDown traps should be generated for this interface."
+    ::= { ifXEntry 14 }
+
+ifHighSpeed OBJECT-TYPE
+    SYNTAX      Gauge32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "An estimate of the interface's current bandwidth in units of 1,000,000 bits per second."
+    ::= { ifXEntry 15 }
+
+ifPromiscuousMode OBJECT-TYPE
+    SYNTAX      TruthValue
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION "This object has a value of false(2) if this interface only accepts packets addressed to this station."
+    ::= { ifXEntry 16 }
+
+ifConnectorPresent OBJECT-TYPE
+    SYNTAX      TruthValue
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "This object has the value true(1) if the interface sublayer has a physical connector."
+    ::= { ifXEntry 17 }
+
+ifAlias OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..64))
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION "This object is an alias name for the interface as specified by a network manager."
+    ::= { ifXEntry 18 }
+
+ifCounterDiscontinuityTime OBJECT-TYPE
+    SYNTAX      TimeStamp
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The value of sysUpTime on the most recent occasion at which any one or more of this interface's counters suffered a discontinuity."
+    ::= { ifXEntry 19 }
+
+END

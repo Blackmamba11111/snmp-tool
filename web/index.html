@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNMP Tool</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark"></span>
+      <span>SNMP Tool</span>
+      <button type="button" id="brand-ver" class="ver" title="查看版本、历次更新与免责声明">v1.0.2</button>
+    </div>
+
+    <div class="conn">
+      <input id="host" class="w-host" value="127.0.0.1" placeholder="主机 / IP" spellcheck="false">
+      <input id="port" class="w-port" value="161" placeholder="端口" spellcheck="false">
+      <select id="version" class="w-ver">
+        <option value="v2c">v2c</option>
+        <option value="v1">v1</option>
+        <option value="v3">v3</option>
+      </select>
+      <input id="community" class="w-comm" value="public" placeholder="community" spellcheck="false">
+      <button id="btn-v3" class="ghost sm" title="SNMPv3 用户与安全参数">v3 参数</button>
+    </div>
+
+    <div class="spacer"></div>
+    <div id="pill" class="pill">就绪</div>
+  </header>
+
+  <main>
+    <aside class="sidebar">
+      <div class="search-row">
+        <input id="mib-search" placeholder="搜索名称 / OID" spellcheck="false">
+        <button id="btn-search" class="icon-btn" title="搜索">↵</button>
+      </div>
+      <div class="lib-row">
+        <select id="mib-lib" title="选择要浏览的 MIB 库（模块）">
+          <option value="">全部模块（OID 总览）</option>
+        </select>
+      </div>
+      <div id="tree" class="tree"></div>
+      <div id="node-detail" class="node-detail hidden"></div>
+      <div class="side-foot">
+        <span id="mib-stats">加载中…</span>
+      </div>
+    </aside>
+
+    <section class="content">
+      <nav class="tabs" id="tabs">
+        <button data-tab="query" class="active">查询</button>
+        <button data-tab="send">Trap 发送</button>
+        <button data-tab="recv">Trap 接收</button>
+        <button data-tab="mib">MIB 库</button>
+      </nav>
+
+      <!-- 查询 -->
+      <div class="panel active" id="tab-query">
+        <div class="toolbar">
+          <div class="segmented" id="ops">
+            <button data-op="get" class="active">GET</button>
+            <button data-op="getnext">GETNEXT</button>
+            <button data-op="getbulk">GETBULK</button>
+            <button data-op="walk">WALK</button>
+            <button data-op="subtree">SUBTREE</button>
+            <button data-op="set">SET</button>
+          </div>
+          <div class="opts">
+            <label>超时 <input id="timeout" class="w-num" value="3000"> <span class="unit">ms</span></label>
+            <label>重试 <input id="retries" class="w-tiny" value="1"></label>
+            <label id="maxrep-wrap">MaxRep <input id="maxrep" class="w-tiny" value="10"></label>
+            <label id="maxrows-wrap" class="hidden">行数上限 <input id="maxrows" class="w-num" value="2000"></label>
+          </div>
+        </div>
+
+        <div class="input-row">
+          <textarea id="oids" rows="2" spellcheck="false"
+            placeholder="OID 或 MIB 名称，多个用换行或逗号分隔，例如 1.3.6.1.2.1.1  或  sysDescr"></textarea>
+          <button id="btn-run" class="primary">执行</button>
+        </div>
+
+        <div id="set-editor" class="hidden">
+          <div class="section-title">SET 变量
+            <button id="btn-add-set" class="ghost sm">+ 添加</button>
+          </div>
+          <div id="set-rows" class="vb-rows"></div>
+        </div>
+
+        <div class="result-head">
+          <span id="result-meta" class="muted">尚未执行</span>
+          <span class="spacer"></span>
+          <button id="btn-copy" class="ghost sm">复制 OID</button>
+          <button id="btn-csv" class="ghost sm">CSV</button>
+          <button id="btn-json" class="ghost sm">JSON</button>
+        </div>
+
+        <div class="table-wrap empty-state" id="result-wrap">
+          <table id="result">
+            <thead>
+              <tr>
+                <th class="w-idx">#</th>
+                <th class="w-oid">OID</th>
+                <th>名称</th>
+                <th class="w-type">类型</th>
+                <th>值</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div id="result-empty" class="empty">
+            <div class="empty-mark"></div>
+            <div class="empty-title">输入 OID 或从左侧 MIB 树选择节点</div>
+            <div class="empty-sub">支持 MIB 名称（如 sysDescr）；⌘↵ 执行，双击树节点直接查询</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trap 发送 -->
+      <div class="panel" id="tab-send">
+        <div class="toolbar">
+          <div class="segmented" id="notify-kind">
+            <button data-kind="v2" class="active">Trap v2c</button>
+            <button data-kind="inform">Inform</button>
+            <button data-kind="v1">Trap v1</button>
+          </div>
+          <div class="opts">
+            <span class="muted">目标端口 162</span>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <label class="field">
+            <span>通知 OID（snmpTrapOID.0）</span>
+            <input id="notify-oid" value="1.3.6.1.6.3.1.1.5.1" spellcheck="false" placeholder="1.3.6.1.6.3.1.1.5.1">
+          </label>
+          <label class="field v1-only hidden">
+            <span>Enterprise</span>
+            <input id="v1-enterprise" value="1.3.6.1.4.1.8072" spellcheck="false">
+          </label>
+          <label class="field v1-only hidden">
+            <span>Agent 地址</span>
+            <input id="v1-agent" value="127.0.0.1" spellcheck="false">
+          </label>
+          <label class="field v1-only hidden">
+            <span>Generic Trap (0-6)</span>
+            <input id="v1-generic" value="6">
+          </label>
+          <label class="field v1-only hidden">
+            <span>Specific Trap</span>
+            <input id="v1-specific" value="1">
+          </label>
+        </div>
+
+        <div class="section-title">变量绑定
+          <button id="btn-add-notify" class="ghost sm">+ 添加</button>
+        </div>
+        <div id="notify-rows" class="vb-rows"></div>
+
+        <div class="result-head">
+          <span id="notify-meta" class="muted">发送前请确认目标可达</span>
+          <span class="spacer"></span>
+          <button id="btn-notify" class="primary">发送</button>
+        </div>
+      </div>
+
+      <!-- Trap 接收 -->
+      <div class="panel" id="tab-recv">
+        <div class="toolbar">
+          <label>端口 <input id="trap-port" class="w-num" value="162"></label>
+          <label class="check"><input type="checkbox" id="trap-tcp" checked> TCP</label>
+          <button id="btn-trap-start" class="primary">开始监听</button>
+          <button id="btn-trap-stop" class="ghost">停止</button>
+          <span class="spacer"></span>
+          <span id="trap-state" class="pill">未监听</span>
+          <button id="btn-trap-clear" class="ghost sm">清空</button>
+        </div>
+
+        <div class="section-title">v3 解密用户
+          <button id="btn-add-user" class="ghost sm">+ 添加</button>
+        </div>
+        <div id="user-rows" class="vb-rows"></div>
+
+        <div class="section-title">接收记录 <span id="trap-count" class="muted"></span></div>
+        <div id="trap-events" class="events">
+          <div class="empty">监听后收到的 Trap / Inform 会显示在这里</div>
+        </div>
+      </div>
+
+      <!-- MIB 库 -->
+      <div class="panel" id="tab-mib">
+        <div class="toolbar">
+          <button id="btn-mib-import" class="primary" title="打开系统文件选择框，可多选主模块与依赖">导入 MIB 文件</button>
+          <input type="file" id="mib-file" multiple accept=".mib,.txt,.my,.asn,.asn1" hidden>
+          <button id="btn-mib-reset" class="ghost">恢复内置库</button>
+          <span class="spacer"></span>
+          <span id="mib-import-status" class="muted"></span>
+        </div>
+        <p class="hint">点击「导入 MIB 文件」会打开系统文件选择框；也可以把 .mib 文件直接拖到本页。导入时请一次性选中主模块及其依赖（如 SNMPv2-SMI、SNMPv2-TC）。导入后左侧「MIB 库」下拉会列出各模块，选中即可浏览该模块全部节点；点击左侧节点可查看 OID、语法、访问权限、状态与完整描述。缺失依赖会在下表中标注，补齐后重新导入即可自动关联。</p>
+        <div class="table-wrap">
+          <table id="mib-modules">
+            <thead>
+              <tr><th>模块</th><th class="w-num">节点数</th><th class="w-kind">来源</th><th>缺失依赖</th><th class="w-actions">操作</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span id="status-text">就绪</span>
+    <span class="spacer"></span>
+    <span id="status-version" class="muted ver-link" title="查看版本、历次更新与免责声明"></span>
+    <button id="btn-quit" class="ghost sm" style="height:19px;font-size:11px">退出</button>
+  </footer>
+</div>
+
+<!-- SNMPv3 参数 -->
+<dialog id="v3-dialog">
+  <form method="dialog" class="dialog-body">
+    <h3>SNMPv3 安全参数</h3>
+    <div class="field-grid two">
+      <label class="field"><span>用户名</span><input id="v3-user" value="initial" spellcheck="false"></label>
+      <label class="field"><span>安全级别</span>
+        <select id="v3-level">
+          <option value="authPriv">authPriv</option>
+          <option value="authNoPriv">authNoPriv</option>
+          <option value="noAuthNoPriv">noAuthNoPriv</option>
+        </select>
+      </label>
+      <label class="field"><span>认证协议</span>
+        <select id="v3-auth">
+          <option value="SHA">SHA-1</option>
+          <option value="MD5">MD5</option>
+          <option value="SHA224">SHA-224</option>
+          <option value="SHA256">SHA-256</option>
+          <option value="SHA384">SHA-384</option>
+          <option value="SHA512">SHA-512</option>
+        </select>
+      </label>
+      <label class="field"><span>认证密码</span><input id="v3-authpass" type="password" spellcheck="false"></label>
+      <label class="field"><span>加密协议</span>
+        <select id="v3-priv">
+          <option value="AES">AES-128</option>
+          <option value="DES">DES</option>
+          <option value="AES192">AES-192</option>
+          <option value="AES256">AES-256</option>
+          <option value="AES192C">AES-192C</option>
+          <option value="AES256C">AES-256C</option>
+        </select>
+      </label>
+      <label class="field"><span>加密密码</span><input id="v3-privpass" type="password" spellcheck="false"></label>
+      <label class="field"><span>Context Name</span><input id="v3-context" spellcheck="false"></label>
+      <label class="field"><span>Context EngineID（hex，可空）</span><input id="v3-ctxengine" spellcheck="false"></label>
+      <label class="field"><span>EngineID（hex，可空）</span><input id="v3-engine" spellcheck="false"></label>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" id="v3-cancel" class="ghost">取消</button>
+      <button value="ok" class="primary">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 关于 / 历次更新 / 免责声明 -->
+<dialog id="about-dialog">
+  <div class="dialog-body about-body">
+    <div class="about-head">
+      <div class="about-title">
+        <span class="mark"></span>
+        <span>SNMP Tool</span>
+        <span id="about-ver" class="ver static">v1.0.2</span>
+      </div>
+      <div class="about-sub">个人开发 · 作者：<b>撒啦嘿</b></div>
+    </div>
+
+    <div class="about-section-title">历次更新</div>
+    <div class="about-log">
+      <div class="log-item">
+        <div class="log-head"><span class="log-ver">v1.0.2</span><span class="muted">2026-12-21</span></div>
+        <ul>
+          <li>允许多开：每个实例使用独立的 WebView2 数据目录与本地端口，同时打开多个窗口互不干扰、均可正常加载</li>
+          <li>启动前预检 WebView2 运行时；初始化失败时销毁遗留的空白窗口并回退到 Edge / Chrome 窗口，不再留下无窗口进程</li>
+          <li>界面心跳与事件流保活：窗口或回退浏览器标签关闭后进程自动退出，退出时清理本实例的 WebView2 数据目录</li>
+          <li>修复 Windows 下每次打开出现两个本工具进程、其中一个打不开的问题</li>
+        </ul>
+      </div>
+      <div class="log-item">
+        <div class="log-head"><span class="log-ver">v1.0.1</span><span class="muted">2026-12-18</span></div>
+        <ul>
+          <li>版本为 v1 / v2c 时「v3 参数」按钮置灰不可点击，仅切换到 SNMPv3 后可配置</li>
+          <li>切到「Trap 接收」标签页时，顶栏主机 / 端口 / 版本 / community / v3 参数整组置灰</li>
+          <li>退出后完整保存上一次会话：连接与 v3 参数、当前标签页与操作类型、OID 输入、SET 变量、上次查询结果、Trap 发送字段与变量绑定、接收页端口 / TCP / 解密用户与接收记录、MIB 库与选中节点，重启自动恢复</li>
+          <li>顶栏品牌旁新增版本徽标，状态栏继续显示版本号；点击版本可查看本页更新与免责声明</li>
+        </ul>
+      </div>
+      <div class="log-item">
+        <div class="log-head"><span class="log-ver">v1.0.0</span><span class="muted">2026-12-14</span></div>
+        <ul>
+          <li>首次发布：内置独立窗口的 SNMP 发送 / 接收工具（macOS 通用 dmg，Windows x64 / arm64 绿色 exe）</li>
+          <li>支持 SNMP v1 / v2c / v3（USM），GET / GETNEXT / GETBULK / WALK / SUBTREE / SET，以及 Trap / Inform 的发送与接收</li>
+          <li>支持 MIB 导入（macOS 原生文件选择框）、左侧「MIB 库」选择器、按模块浏览、节点详情面板与模块清单 CSV 导出</li>
+          <li>修复 SNMPv3 凭据持久化、取消对话框误保存、安全级别协议屏蔽与中文错误诊断</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="about-section-title">免责声明</div>
+    <div class="about-disclaimer">
+      <p>本工具由个人独立开发并免费提供，仅用于合法的网络运维、设备调试与学习测试。</p>
+      <p>本工具按“现状”提供，不附带任何明示或暗示的担保；开发者不对工具的准确性、完整性或适用性作出承诺，亦不保证其不中断或无错误。</p>
+      <p>使用本工具即表示你确认已获得对目标设备与网络的合法授权，并自行承担使用过程中的全部风险。因使用或无法使用本工具导致的设备配置变更、数据丢失、业务中断、合规争议或其他直接、间接损失，开发者不承担任何责任。</p>
+      <p>请勿将本工具用于未经授权的网络探测、扫描或任何违法用途；由此产生的一切后果由使用者自行承担。</p>
+    </div>
+
+    <div class="dialog-foot">
+      <button type="button" id="about-close" class="primary">关闭</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>

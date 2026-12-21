@@ -1,0 +1,176 @@
+-- Trimmed copy of SNMPv2-MIB (RFC 3418). Descriptions are abridged;
+-- object identifiers and syntaxes are unchanged.
+
+SNMPv2-MIB DEFINITIONS ::= BEGIN
+
+snmpMIB MODULE-IDENTITY
+    LAST-UPDATED "200210160000Z"
+    ORGANIZATION "IETF SNMPv3 Working Group"
+    CONTACT-INFO "WG-EMail: snmpv3@lists.tislabs.com"
+    DESCRIPTION  "The MIB module for SNMP entities."
+    REVISION     "200210160000Z"
+    DESCRIPTION  "This revision of this MIB module was published as RFC 3418."
+    ::= { snmpModules 1 }
+
+system       OBJECT IDENTIFIER ::= { mib-2 1 }
+snmp         OBJECT IDENTIFIER ::= { mib-2 11 }
+
+sysDescr OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..255))
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "A textual description of the entity."
+    ::= { system 1 }
+
+sysObjectID OBJECT-TYPE
+    SYNTAX      OBJECT IDENTIFIER
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The vendor's authoritative identification of the network management subsystem."
+    ::= { system 2 }
+
+sysUpTime OBJECT-TYPE
+    SYNTAX      TimeTicks
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The time since the network management portion of the system was last re-initialized."
+    ::= { system 3 }
+
+sysContact OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..255))
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION "The textual identification of the contact person for this managed node."
+    ::= { system 4 }
+
+sysName OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..255))
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION "An administratively-assigned name for this managed node."
+    ::= { system 5 }
+
+sysLocation OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..255))
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION "The physical location of this node."
+    ::= { system 6 }
+
+sysServices OBJECT-TYPE
+    SYNTAX      INTEGER (0..127)
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "A value which indicates the set of services that this entity primarily offers."
+    ::= { system 7 }
+
+sysORLastChange OBJECT-TYPE
+    SYNTAX      TimeStamp
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The value of sysUpTime at the time of the most recent change in state of any sysOREntry."
+    ::= { system 8 }
+
+sysORTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF SysOREntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "A list of the object resource identifiers that the SNMP entity is currently able to register."
+    ::= { system 9 }
+
+sysOREntry OBJECT-TYPE
+    SYNTAX      SysOREntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "An entry in the sysORTable."
+    INDEX       { sysORIndex }
+    ::= { sysORTable 1 }
+
+SysOREntry ::= SEQUENCE {
+    sysORIndex  Integer32,
+    sysORID     OBJECT IDENTIFIER,
+    sysORDescr  DisplayString,
+    sysORUpTime TimeStamp
+}
+
+sysORIndex OBJECT-TYPE
+    SYNTAX      Integer32 (1..2147483647)
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "The auxiliary variable used for identifying instances of the columnar objects."
+    ::= { sysOREntry 1 }
+
+sysORID OBJECT-TYPE
+    SYNTAX      OBJECT IDENTIFIER
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "An authoritative identification of a capabilities statement."
+    ::= { sysOREntry 2 }
+
+sysORDescr OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "A textual description of the capabilities identified by the sysORID."
+    ::= { sysOREntry 3 }
+
+sysORUpTime OBJECT-TYPE
+    SYNTAX      TimeStamp
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The value of sysUpTime at the time this entry was instantiated."
+    ::= { sysOREntry 4 }
+
+snmpMIBObjects OBJECT IDENTIFIER ::= { snmpMIB 1 }
+
+snmpTrap OBJECT IDENTIFIER ::= { snmpMIBObjects 4 }
+
+snmpTraps OBJECT IDENTIFIER ::= { snmpMIBObjects 5 }
+
+snmpTrapOID OBJECT-TYPE
+    SYNTAX      OBJECT IDENTIFIER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION "The authoritative identification of the notification currently being sent."
+    ::= { snmpTrap 1 }
+
+snmpTrapEnterprise OBJECT-TYPE
+    SYNTAX      OBJECT IDENTIFIER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION "The authoritative identification of the enterprise associated with the trap."
+    ::= { snmpTrap 3 }
+
+coldStart NOTIFICATION-TYPE
+    STATUS      current
+    DESCRIPTION "A coldStart trap signifies that the SNMP entity is reinitializing itself."
+    ::= { snmpTraps 1 }
+
+warmStart NOTIFICATION-TYPE
+    STATUS      current
+    DESCRIPTION "A warmStart trap signifies that the SNMP entity is reinitializing itself without reconfiguration."
+    ::= { snmpTraps 2 }
+
+linkDown NOTIFICATION-TYPE
+    STATUS      current
+    DESCRIPTION "A linkDown trap signifies that the SNMP entity has detected that the ifOperStatus object is down."
+    ::= { snmpTraps 3 }
+
+linkUp NOTIFICATION-TYPE
+    STATUS      current
+    DESCRIPTION "A linkUp trap signifies that the SNMP entity has detected that the ifOperStatus object is up."
+    ::= { snmpTraps 4 }
+
+authenticationFailure NOTIFICATION-TYPE
+    STATUS      current
+    DESCRIPTION "An authenticationFailure trap signifies that the SNMP entity has received a protocol message that is not properly authenticated."
+    ::= { snmpTraps 5 }
+
+snmpEnableAuthenTraps OBJECT-TYPE
+    SYNTAX      INTEGER { enabled(1), disabled(2) }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION "Indicates whether the SNMP entity is permitted to generate authenticationFailure traps."
+    ::= { snmp 30 }
+
+END
